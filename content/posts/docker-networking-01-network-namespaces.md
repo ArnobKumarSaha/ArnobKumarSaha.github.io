@@ -1,7 +1,7 @@
 ---
 title: "Docker Networking #01: What Is a Network Namespace?"
-date: 2026-12-03T00:00:00+06:00
-draft: true
+date: 2026-12-02T00:00:00+06:00
+draft: false
 tags: ["docker", "networking", "linux"]
 summary: "Before touching Docker, build the thing every container network starts from: a Linux network namespace."
 ---
@@ -18,7 +18,7 @@ You need a Linux machine where you have root. A throwaway VM is best.
 
 ```bash
 ip -V
-# ip utility, iproute2-6.1.0 ...
+# ip utility, iproute2-6.1.0, libbpf 1.3.0
 ```
 
 ## Step 1: Look at your host's network first
@@ -69,8 +69,7 @@ sudo ip netns exec red ip link
 ```
 
 ```bash
-sudo ip netns exec red ip route
-# (no output)
+sudo ip netns exec red ip route     # prints nothing
 ```
 
 Compare that with Step 1: no `eth0`, no routes, only a loopback interface, and it's `DOWN`. The room is completely empty.
@@ -87,11 +86,24 @@ Because `lo` is down, the namespace can't even talk to itself. Bring it up:
 ```bash
 sudo ip netns exec red ip link set lo up
 sudo ip netns exec red ip addr
-# 1: lo: <LOOPBACK,UP,LOWER_UP> ... state UNKNOWN ...
-#     inet 127.0.0.1/8 scope host lo
+```
 
+```text
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host
+       valid_lft forever preferred_lft forever
+```
+
+`lo` is now `UP` and has its addresses: `127.0.0.1` for IPv4 and `::1` for IPv6. Try again:
+
+```bash
 sudo ip netns exec red ping -c 2 127.0.0.1
-# 64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=0.030 ms
+# 64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=0.016 ms
+# 64 bytes from 127.0.0.1: icmp_seq=2 ttl=64 time=0.016 ms
+# 2 packets transmitted, 2 received, 0% packet loss
 ```
 
 Docker does the same: it brings up `lo` in every container it creates.
@@ -141,16 +153,28 @@ Run `ip addr` there and you'll see only `lo`, but `ls ~` still shows your files.
 
 ```bash
 readlink /proc/$$/ns/net
-# net:[4026531840]          <- your shell's namespace (the host's)
+# net:[4026533150]          <- your shell's namespace
 
 sudo ip netns exec red readlink /proc/self/ns/net
-# net:[4026532301]          <- a different number = a different namespace
+# net:[4026534320]          <- a different number = a different namespace
+```
+
+Your numbers will differ. What matters is that the two are different. Now list every network namespace while the `red` web server is still running:
+
+```bash
+sudo lsns -t net
+```
+
+```text
+        NS TYPE NPROCS   PID USER NETNSID    NSFS           COMMAND
+4026533150 net       3     1 root unassigned                bash
+4026534320 net       1  2112 root unassigned /run/netns/red python3 -m http.server 8000 ...
 ```
 
 - Every process belongs to exactly one network namespace. `/proc/<pid>/ns/net` shows which one.
 - A namespace normally disappears when its last process exits.
   `ip netns add` keeps `red` alive by bind-mounting it at `/run/netns/red`.
-- `sudo lsns -t net` lists every network namespace on the machine.
+- That's the `NSFS` column above: `red` is pinned at `/run/netns/red`, and our Python server is the process living inside it.
 
 ## Cleanup
 
@@ -160,8 +184,7 @@ sudo ip netns del red
 rm -rf /tmp/host-site /tmp/red-site
 ```
 
-Stop the servers *before* deleting the namespace. `ip netns del` only removes the name.
-A namespace with a process still running in it stays alive until that process exits.
+Stop the servers *before* deleting the namespace. `ip netns del` only removes the name; a namespace with a process still running in it stays alive until that process exits.
 
 ## Recap
 
@@ -169,8 +192,7 @@ A namespace with a process still running in it stays alive until that process ex
 - Ports and addresses in one namespace don't clash with another.
 - Every container runs inside one.
 
-Right now `red` is an island: it can't reach the host or anything else.
-**Next episode:** we run our first cable into the room with a *veth pair* and get two namespaces talking.
+Right now `red` is an island: it can't reach the host or anything else. **Next episode:** we run our first cable into the room with a *veth pair* and get two namespaces talking.
 
 ## References
 
