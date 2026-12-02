@@ -3,6 +3,8 @@ title: "Docker Networking #01: What Is a Network Namespace?"
 date: 2026-12-02T00:00:00+06:00
 draft: false
 tags: ["docker", "networking", "linux"]
+series: ["Docker Networking"]
+weight: 1
 summary: "Before touching Docker, build the thing every container network starts from: a Linux network namespace."
 ---
 

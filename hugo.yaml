@@ -11,6 +11,11 @@ ignoreFiles:
 pagination:
   pagerSize: 10
 
+taxonomies:
+  tag: tags
+  category: categories
+  series: series
+
 minify:
   disableXML: true
   minifyOutput: true
@@ -27,6 +32,15 @@ params:
   ShowCodeCopyButtons: true
   ShowToc: true
   TocOpen: false
+
+  cover:
+    hiddenInList: false
+    hiddenInSingle: false
+    linkFullImages: true
+
+  fuseOpts:
+    keys: ["title", "summary", "content"]
+    threshold: 0.4
 
   profileMode:
     enabled: true
@@ -78,6 +92,10 @@ menu:
       name: Posts
       url: /posts/
       weight: 10
+    - identifier: series
+      name: Series
+      url: /series/
+      weight: 15
     - identifier: about
       name: About
       url: /about/
@@ -86,3 +104,11 @@ menu:
       name: Tags
       url: /tags/
       weight: 30
+    - identifier: archives
+      name: Archive
+      url: /archives/
+      weight: 40
+    - identifier: search
+      name: Search
+      url: /search/
+      weight: 50

@@ -1,0 +1,17 @@
+{{- $current := . }}
+{{- range .GetTerms "series" }}
+{{- $episodes := .Pages.ByWeight }}
+<details class="series-nav" open>
+  <summary>
+    Part {{ $current.Params.weight }} of the
+    <a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a> series
+  </summary>
+  <ol>
+    {{- range $episodes }}
+    <li{{ if eq .RelPermalink $current.RelPermalink }} class="current" aria-current="page"{{ end }}>
+      {{- if eq .RelPermalink $current.RelPermalink }}{{ .LinkTitle }}{{ else }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end -}}
+    </li>
+    {{- end }}
+  </ol>
+</details>
+{{- end }}

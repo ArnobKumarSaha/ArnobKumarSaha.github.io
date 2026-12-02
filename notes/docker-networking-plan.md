@@ -14,8 +14,8 @@ Rule: each episode uses only what earlier episodes introduced. No forward refere
 
 ## Post conventions
 
-- Path: `content/posts/docker-networking-NN-<slug>.md` (e.g. `docker-networking-01-network-namespaces.md`)
-- Front matter: same shape as `content/posts/hello-world.md` — `title`, `date`, `draft`, `tags`, `summary`
+- Path: page bundle `content/posts/docker-networking-NN-<slug>/index.md` (e.g. `docker-networking-01-network-namespaces/index.md`); optional `cover.png` beside it
+- Front matter: same shape as `content/posts/docker-networking-01-network-namespaces/index.md` — `title`, `date`, `draft`, `tags`, `series: ["Docker Networking"]`, `weight: NN` (episode order), `summary`; add `cover: {image: cover.png, alt: "...", relative: true}` only once the image exists
 - Title prefix: `Docker Networking #NN: <title>`
 - Tags: `["docker", "networking", "linux"]`
 - Length: ~180 lines (160–200)

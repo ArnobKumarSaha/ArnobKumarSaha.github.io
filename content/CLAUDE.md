@@ -11,4 +11,4 @@ Readers range from beginner to intermediate. Topics span DevOps, engineering, AI
 - Detail for intermediate readers goes in a "Going deeper" section, so beginners can skip it.
 - Technical posts end with Cleanup, a Recap of 3–4 bullets, and a teaser for the next episode when part of a series.
 - Cite non-obvious facts under References (official docs, man pages). Check that every link opens.
-- Series: file `content/posts/<series>-NN-<slug>.md`, title `<Series> #NN: <Title>`, plan in `notes/<series>-plan.md` (not rendered).
+- Series: page bundle `content/posts/<series>-NN-<slug>/index.md` (cover image beside it), front matter `series: ["<Series>"]` and `weight: NN`, title `<Series> #NN: <Title>`, plan in `notes/<series>-plan.md` (not rendered).
